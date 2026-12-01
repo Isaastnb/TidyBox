@@ -1,0 +1,16 @@
+# Binarios compilados
+tidybox
+tidybox.exe
+/bin/
+/dist/
+
+# Cobertura e arquivos temporarios de teste
+*.test
+*.out
+
+coverage.txt
+
+# Configuracoes locais de IDE/editor
+.vscode/
+.idea/
+.DS_Store
