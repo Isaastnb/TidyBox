@@ -17,29 +17,29 @@ Uma tarefa só é considerada concluída quando:
 
 | Sprint | Foco Principal | % Implementado | Status de Débito Técnico |
 | :--- | :--- | :---: | :--- |
-| **Sprint 1** (`v0.1.0`) | Fundação, setup Go e `internal/config` | `0%` | Sem débito técnico registrado |
-| **Sprint 2** (`v0.2.0`) | Varredura (`--recursive`), filtros e classificação | `0%` | Sem débito técnico registrado |
+| **Sprint 1** (`v0.1.0`) | Setup, `internal/scanner` base e `internal/config` | `67%` | Sem débito técnico registrado |
+| **Sprint 2** (`v0.2.0`) | Evolução do scanner (`--recursive`, anti-loop) e classificação | `0%` | Sem débito técnico registrado |
 | **Sprint 3** (`v0.3.0`) | Conflitos de nome, movimentação e `--dry-run` | `0%` | Sem débito técnico registrado |
 | **Sprint 4** (`v1.0.0`) | CLI (`main.go`), relatório (`report`) e fechamento v1 | `0%` | Sem débito técnico registrado |
 
-> **Progresso total da v1:** `0%` (4 de 4 sprints pendentes).
+> **Progresso total da v1:** `17%` (2 de 12 itens macro concluídos).
 
 ## 4. Detalhamento por Sprint
 
-### Sprint 1 — Fundação e Configuração (`0%` concluído)
-* **Objetivo:** Estruturar o repositório Go e implementar o carregamento/criação do `config.json`.
+### Sprint 1 — Fundação, Scanner Base e Configuração (`67%` concluído)
+* **Objetivo:** Estruturar o repositório, concluir a varredura base em `internal/scanner` e implementar o carregamento/normalização do `config.json`.
 * **Checklist:**
-  * [ ] Criar `.gitignore`, `go.mod` e estrutura de diretórios.
-  * [ ] Implementar `internal/config` (structs, defaults, leitura e criação do `config.json`).
-  * [ ] Criar testes unitários em `internal/config/config_test.go`.
+  * [x] Criar `.gitignore`, `go.mod` e estrutura de diretórios.
+  * [x] Implementar `internal/scanner` base e testes unitários (`96.2%` de cobertura).
+  * [ ] Implementar `internal/config` e testes unitários em `internal/config/config_test.go`.
 * **Débito Técnico da Sprint 1:** *Nenhum no momento.*
 
-### Sprint 2 — Varredura e Classificação (`0%` concluído)
-* **Objetivo:** Varrer arquivos (com e sem `--recursive`), aplicar filtros e determinar `<Data>` e `<Categoria>`.
+### Sprint 2 — Evolução do Scanner e Classificação (`0%` concluído)
+* **Objetivo:** Evoluir o scanner (`--recursive` e prevenção de loop em pastas de data) e determinar `<Data>` e `<Categoria>`.
 * **Checklist:**
-  * [ ] Implementar `internal/scanner` (varredura, ocultos, `ignore`, prevenção de loop em pastas de data).
-  * [ ] Implementar classificação por data de modificação e extensão normalizada em minúsculas.
-  * [ ] Criar testes unitários em `internal/scanner/scanner_test.go`.
+  * [ ] Adicionar suporte a `--recursive` e prevenção de loop em pastas de data no `internal/scanner`.
+  * [ ] Implementar classificação por data de modificação e categoria a partir da extensão normalizada.
+  * [ ] Expandir testes unitários em `internal/scanner/scanner_test.go`.
 * **Débito Técnico da Sprint 2:** *Nenhum no momento.*
 
 ### Sprint 3 — Conflitos, Movimentação e `--dry-run` (`0%` concluído)
@@ -55,7 +55,7 @@ Uma tarefa só é considerada concluída quando:
 * **Checklist:**
   * [ ] Implementar `internal/report` e testes em `internal/report/report_test.go`.
   * [ ] Implementar `cmd/tidybox/main.go` com flags (`--dry-run`, `--recursive`, `--config`) e diretório alvo.
-  * [ ] Atualizar `README.md`, validar fluxo ponta a ponta e fazer merge `developer` $\rightarrow$ `main` (`v1.0.0`).
+  * [ ] Atualizar `README.md`, validar fluxo ponta a ponta e fazer merge `developer` -> `main` (`v1.0.0`).
 * **Débito Técnico da Sprint 4:** *Nenhum no momento.*
 
 ## 5. Registro de Débito Técnico (TD — Technical Debt)
