@@ -1,0 +1,123 @@
+package scanner
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestScan_FiltersAndNormalizesExtension(t *testing.T) {
+	// 1. Montar o cenário (Arrange)
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "relatorio.pdf"), []byte("x"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "coisa.JPG"), []byte("conteudo"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "notas"), []byte("conteudo"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("conteudo"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte("conteudo"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "pasta"), 0o755); err != nil {
+		t.Fatalf("Erro ao criar a pasta: %v", err)
+	}
+	// 2. Executar Scan (Act)
+
+	got, err := Scan(dir, nil)
+	if err != nil {
+		t.Fatalf("Scan retornou erro inesperado: %v", err)
+	}
+
+	// 3. Conferir o resultado (Assert)
+
+	if len(got) != 3 {
+		t.Errorf("Esperava 3 arquivos validos, vieram: %d", len(got))
+	}
+
+	for _, file := range got {
+		wantPath := filepath.Join(dir, file.Name)
+		if file.FullPath != wantPath {
+			t.Errorf("FullPath para %q = %q, esperado %q", file.Name, file.FullPath, wantPath)
+		}
+
+		var wantExt string
+		switch file.Name {
+		case "relatorio.pdf":
+			wantExt = ".pdf"
+		case "coisa.JPG":
+			wantExt = ".jpg"
+		case "notas":
+			wantExt = ""
+		default:
+			t.Errorf("arquivo inesperado retornado: %q", file.Name)
+			continue
+		}
+
+		if file.Extension != wantExt {
+			t.Errorf("Extension para %q = %q, esperado %q", file.Name, file.Extension, wantExt)
+		}
+
+		if file.ModTime.IsZero() {
+			t.Errorf("Arquivo %q sem data de modificação", file.Name)
+		}
+
+	}
+
+}
+
+func TestScan_IgnoreListCaseInsensitive(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "manter.txt"), []byte("mantido"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "lixo.tmp"), []byte("lixeira"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "outro.LOG"), []byte(" "), 0o644); err != nil {
+		t.Fatalf("Erro ao criar o arquivo: %v", err)
+	}
+
+	ignoreList := []string{"LIXO.tmp", "outro.log"}
+
+	got, err := Scan(dir, ignoreList)
+	if err != nil {
+		t.Fatalf("Scan retornou erro inesperado: %v", err)
+	}
+
+	if len(got) != 1 {
+		t.Fatalf("Quantidade de arquivos lidos: %d. Esperado: 1", len(got))
+	}
+	if got[0].Name != "manter.txt" {
+		t.Errorf("Nome do arquivo lido: %s. Esperado: manter.txt", got[0].Name)
+	}
+
+}
+
+func TestInvalidDirectoryErros(t *testing.T) {
+	got, err := Scan("", nil)
+	if err == nil {
+		t.Fatalf("Diretorio não vazio")
+	}
+	if len(got) != 0 {
+		t.Errorf("Arquivos encontrados: %d. Esperado: 0", len(got))
+	}
+
+	dir := t.TempDir()
+
+	missingDir := filepath.Join(dir, "não existe")
+
+	got2, err := Scan(missingDir, nil)
+	if err == nil {
+		t.Fatalf("Diretório existente")
+	}
+	if len(got2) != 0 {
+		t.Error("Há arquivos")
+	}
+
+}
