@@ -196,3 +196,94 @@ func TestScan_RecursiveFindsNestedFiles(t *testing.T){
 	}
 
 }
+
+func TestScan_RecursiveSkipsHiddenAndIgnoredDirs (t *testing.T){
+	dir := t.TempDir()
+	var ignoreList []string
+	
+	pastaOculta := filepath.Join(dir, ".git")
+	if err := os.Mkdir(pastaOculta, 0o755); err != nil{
+		t.Fatalf("Erro ao criar a pasta: %v", err)
+	}
+
+	if err := os.WriteFile(filepath.Join(pastaOculta, "config"), []byte(""), 0o644); err != nil {
+		t.Fatalf("Erro ao escrever o arquivo na pasta oculta: %v", err)
+	} 
+
+	outraPastaOculta := filepath.Join(dir, "node_modules")
+	if err := os.Mkdir(outraPastaOculta, 0o755); err != nil{
+		t.Fatalf("Erro ao criar a pasta: %v", err)
+	}
+
+	if err := os.WriteFile(filepath.Join(outraPastaOculta, "pacote.js"), []byte(""), 0o644); err != nil {
+		t.Fatalf("Erro ao escrever o arquivo na pasta oculta: %v", err)
+	}
+
+	outraPastaOculta = filepath.Join(dir, "Backup")
+	if err := os.Mkdir(outraPastaOculta, 0o755); err != nil{
+		t.Fatalf("Erro ao criar a pasta: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(outraPastaOculta, "foto.png"), []byte(""), 0o644); err != nil {
+		t.Fatalf("Erro ao escrever o arquivo: %v",err)
+	}
+
+	if err := os.WriteFile(filepath.Join(dir, "valido.txt"), []byte("valido"), 0o644); err != nil {
+		t.Fatalf("Erro ao escrever o arquivo: %v", err)
+	}
+
+
+	
+	ignoreList = append(ignoreList, "node_modules", "Backup")
+
+	
+	got , err := Scan(dir, ignoreList, true, "2006-01")
+	if err != nil {
+		t.Fatalf("Erro ao escanear a pasta: %v", err)
+	}
+
+	if len(got) != 1 {
+		t.Fatalf("Esperado 1 arquivos encontrados, retornaram %d", len(got))
+	}
+
+	if got[0].Name != "valido.txt" {
+		t.Errorf("Arquivo retornado: %s. Esperado: valido.txt", got[0].Name)
+	}
+
+
+}
+
+func TestScan_RecursivePreventsDateFolderLoop(t *testing.T){
+	dir := t.TempDir()
+	pastaDataRaiz := filepath.Join(dir, "2026-11", "Imagens")
+	if err := os.MkdirAll(pastaDataRaiz, 0o755); err != nil {
+		t.Fatalf("Erro ao criar as pastas: %v", err)
+	}
+	
+	if err := os.WriteFile(filepath.Join(pastaDataRaiz, "foto.jpg"), []byte(""), 0o644); err != nil {
+		t.Fatalf("Erro ao escrever o arquivo: %v", err)
+	}
+
+	pastaDataAninhada := filepath.Join(dir, "antigos", "2026-11")
+	if err := os.MkdirAll(pastaDataAninhada, 0o755); err != nil{
+		t.Fatalf("Erro ao criar as pastas: %v", err)
+	} 
+
+	if err := os.WriteFile(filepath.Join(pastaDataAninhada, "notas.txt"), []byte(""), 0o644); err != nil {
+		t.Fatalf("Erro ao escrever o arquivo: %v", err)
+	}
+
+	got, err := Scan(dir, nil, true, "2006-01")
+	if err != nil {
+		t.Fatalf("Erro ao escanear o diretório: %v", err)
+	}
+
+	if len(got) != 1 {
+		t.Fatalf("Arquvios esperados: 1. econtrados: %d", len(got))
+	}
+
+	if got[0].Name != "notas.txt" {
+		t.Errorf("Arquvio lido: %s. Esperado: notas.txt", got[0].Name)
+	}
+
+
+}
