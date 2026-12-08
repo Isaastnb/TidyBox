@@ -153,3 +153,46 @@ func TestScan_NonRecursiveIgnoresSubdirs(t *testing.T){
 
 
 }
+
+func TestScan_RecursiveFindsNestedFiles(t *testing.T){
+	sub1 := t.TempDir()
+	if err := os.WriteFile(filepath.Join(sub1, "a.txt"), []byte(""), 0o644); err != nil {
+		t.Fatalf("Erro ao criar arquivo para o teste: %v",err)
+	}
+
+	sub2 := filepath.Join(sub1, "sub2")
+	if err := os.Mkdir(sub2, 0o755); err != nil {
+		t.Fatalf("Erro ao criar subpastas para o teste: %v", err)
+	}
+
+	if err := os.WriteFile(filepath.Join(sub2, "b.jpg"), []byte(""), 0o644); err != nil {
+		t.Fatalf("Erro ao criar criar arquivo na subpasta: %v", err)
+	}
+
+	got, err := Scan(sub1, nil, true, "2006-01")
+	if err != nil {
+		t.Fatalf("Erro ao escanear o diretório: %v", err)
+	}
+
+	if len(got) != 2 {
+		t.Errorf("Esperava 2 arquivos encontrados, mas foram encontrados: %d", len(got))
+	}
+
+
+	foundA := false
+	foundB := false
+
+	for _,file := range got {
+		if file.Name == "a.txt" {
+			foundA = true
+		}
+		if file.Name == "b.jpg" {
+			foundB = true
+		}
+	}
+
+	if !foundA || !foundB {
+		t.Errorf("Arquivos esperados (a.txt, b.jpg) não foram encontrados corretamente: %+v", got)
+	}
+
+}
