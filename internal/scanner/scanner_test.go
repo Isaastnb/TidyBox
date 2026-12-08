@@ -7,7 +7,7 @@ import (
 )
 
 func TestScan_FiltersAndNormalizesExtension(t *testing.T) {
-	// 1. Montar o cenário (Arrange)
+	
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "relatorio.pdf"), []byte("x"), 0o644); err != nil {
 		t.Fatalf("Erro ao criar o arquivo: %v", err)
@@ -27,14 +27,14 @@ func TestScan_FiltersAndNormalizesExtension(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(dir, "pasta"), 0o755); err != nil {
 		t.Fatalf("Erro ao criar a pasta: %v", err)
 	}
-	// 2. Executar Scan (Act)
-
-	got, err := Scan(dir, nil, false, "2006-01")
+	
+	ignoreList := []string{"config.json"}
+	got, err := Scan(dir, ignoreList, false, "2006-01")
 	if err != nil {
 		t.Fatalf("Scan retornou erro inesperado: %v", err)
 	}
 
-	// 3. Conferir o resultado (Assert)
+	
 
 	if len(got) != 3 {
 		t.Errorf("Esperava 3 arquivos validos, vieram: %d", len(got))
@@ -119,5 +119,37 @@ func TestInvalidDirectoryErros(t *testing.T) {
 	if len(got2) != 0 {
 		t.Error("Há arquivos")
 	}
+
+}
+
+func TestScan_NonRecursiveIgnoresSubdirs(t *testing.T){
+	dir := t.TempDir()
+
+	if err := os.WriteFile(filepath.Join(dir, "testezinho.pdf"), []byte(""), 0o644); err!= nil{
+		t.Fatalf("Erro ao criar arquivo para o teste: %v", err)
+	}
+	subDir := filepath.Join(dir, "subdir")
+
+	if err := os.Mkdir(subDir, 0o755); err != nil {
+		t.Fatalf("Erro ao criar subpastas para o teste: %v", err)
+	}
+	
+	if err := os.WriteFile(filepath.Join(subDir, "outro_teste.txt"), []byte(""), 0o644); err != nil{
+		t.Fatalf("Erro ao criar criar arquivo na subpasta: %v", err)
+	}
+
+	got, err := Scan(dir, nil, false, "2006-01")
+	if err != nil {
+		t.Errorf("Erro ao escanear o diretório: %v", err)
+	}
+
+	if len(got) != 1 {
+		t.Fatalf("Esperava 1 arquivo na raiz, mas vieram %d", len(got))
+	}
+
+	if got[0].Name != "testezinho.pdf"{
+		t.Errorf("Nome do arquivo retornado: %s. Esperado: testezinho.pdf", got[0].Name)
+	}
+
 
 }
