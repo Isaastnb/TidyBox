@@ -29,7 +29,7 @@ func TestScan_FiltersAndNormalizesExtension(t *testing.T) {
 	}
 	// 2. Executar Scan (Act)
 
-	got, err := Scan(dir, nil)
+	got, err := Scan(dir, nil, false, "2006-01")
 	if err != nil {
 		t.Fatalf("Scan retornou erro inesperado: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestScan_IgnoreListCaseInsensitive(t *testing.T) {
 
 	ignoreList := []string{"LIXO.tmp", "outro.log"}
 
-	got, err := Scan(dir, ignoreList)
+	got, err := Scan(dir, ignoreList, false, "2006-01")
 	if err != nil {
 		t.Fatalf("Scan retornou erro inesperado: %v", err)
 	}
@@ -100,7 +100,7 @@ func TestScan_IgnoreListCaseInsensitive(t *testing.T) {
 }
 
 func TestInvalidDirectoryErros(t *testing.T) {
-	got, err := Scan("", nil)
+	got, err := Scan("", nil, false, "2006-01")
 	if err == nil {
 		t.Fatalf("Diretorio não vazio")
 	}
@@ -112,7 +112,7 @@ func TestInvalidDirectoryErros(t *testing.T) {
 
 	missingDir := filepath.Join(dir, "não existe")
 
-	got2, err := Scan(missingDir, nil)
+	got2, err := Scan(missingDir, nil, false, "2006-01")
 	if err == nil {
 		t.Fatalf("Diretório existente")
 	}
