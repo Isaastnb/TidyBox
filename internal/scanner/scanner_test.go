@@ -29,7 +29,7 @@ func TestScan_FiltersAndNormalizesExtension(t *testing.T) {
 	}
 	
 	ignoreList := []string{"config.json"}
-	got, err := Scan(dir, ignoreList, false, "2006-01")
+	got, err := Scan(dir, ignoreList, false, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Scan retornou erro inesperado: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestScan_IgnoreListCaseInsensitive(t *testing.T) {
 
 	ignoreList := []string{"LIXO.tmp", "outro.log"}
 
-	got, err := Scan(dir, ignoreList, false, "2006-01")
+	got, err := Scan(dir, ignoreList, false, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Scan retornou erro inesperado: %v", err)
 	}
@@ -100,7 +100,7 @@ func TestScan_IgnoreListCaseInsensitive(t *testing.T) {
 }
 
 func TestInvalidDirectoryErros(t *testing.T) {
-	got, err := Scan("", nil, false, "2006-01")
+	got, err := Scan("", nil, false, ClassificationConfig{})
 	if err == nil {
 		t.Fatalf("Diretorio não vazio")
 	}
@@ -112,7 +112,7 @@ func TestInvalidDirectoryErros(t *testing.T) {
 
 	missingDir := filepath.Join(dir, "não existe")
 
-	got2, err := Scan(missingDir, nil, false, "2006-01")
+	got2, err := Scan(missingDir, nil, false, ClassificationConfig{})
 	if err == nil {
 		t.Fatalf("Diretório existente")
 	}
@@ -138,7 +138,7 @@ func TestScan_NonRecursiveIgnoresSubdirs(t *testing.T){
 		t.Fatalf("Erro ao criar criar arquivo na subpasta: %v", err)
 	}
 
-	got, err := Scan(dir, nil, false, "2006-01")
+	got, err := Scan(dir, nil, false, ClassificationConfig{})
 	if err != nil {
 		t.Errorf("Erro ao escanear o diretório: %v", err)
 	}
@@ -169,7 +169,7 @@ func TestScan_RecursiveFindsNestedFiles(t *testing.T){
 		t.Fatalf("Erro ao criar criar arquivo na subpasta: %v", err)
 	}
 
-	got, err := Scan(sub1, nil, true, "2006-01")
+	got, err := Scan(sub1, nil, true, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Erro ao escanear o diretório: %v", err)
 	}
@@ -236,7 +236,7 @@ func TestScan_RecursiveSkipsHiddenAndIgnoredDirs (t *testing.T){
 	ignoreList = append(ignoreList, "node_modules", "Backup")
 
 	
-	got , err := Scan(dir, ignoreList, true, "2006-01")
+	got , err := Scan(dir, ignoreList, true, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Erro ao escanear a pasta: %v", err)
 	}
@@ -272,7 +272,7 @@ func TestScan_RecursivePreventsDateFolderLoop(t *testing.T){
 		t.Fatalf("Erro ao escrever o arquivo: %v", err)
 	}
 
-	got, err := Scan(dir, nil, true, "2006-01")
+	got, err := Scan(dir, nil, true, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Erro ao escanear o diretório: %v", err)
 	}
@@ -284,6 +284,5 @@ func TestScan_RecursivePreventsDateFolderLoop(t *testing.T){
 	if got[0].Name != "notas.txt" {
 		t.Errorf("Arquvio lido: %s. Esperado: notas.txt", got[0].Name)
 	}
-
-
 }
+
