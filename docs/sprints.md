@@ -18,11 +18,11 @@ Uma tarefa só é considerada concluída quando:
 | Sprint | Foco Principal | % Implementado | Status de Débito Técnico |
 | :--- | :--- | :---: | :--- |
 | **Sprint 1** (`v0.1.0`) | Setup, `internal/scanner` base e `internal/config` | `100%` | Sem débito técnico registrado |
-| **Sprint 2** (`v0.2.0`) | Evolução do scanner (`--recursive`, anti-loop) e classificação | `0%` | Sem débito técnico registrado |
+| **Sprint 2** (`v0.2.0`) | Evolução do scanner (`--recursive`, anti-loop) e classificação | `100%` | Sem débito técnico registrado |
 | **Sprint 3** (`v0.3.0`) | Conflitos de nome, movimentação e `--dry-run` | `0%` | Sem débito técnico registrado |
 | **Sprint 4** (`v1.0.0`) | CLI (`main.go`), relatório (`report`) e fechamento v1 | `0%` | Sem débito técnico registrado |
 
-> **Progresso total da v1:** `25%` (3 de 12 itens macro concluídos).
+> **Progresso total da v1:** `50%` (6 de 12 itens macro concluídos).
 
 ## 4. Detalhamento por Sprint
 
@@ -34,12 +34,12 @@ Uma tarefa só é considerada concluída quando:
   - [x] Implementar `internal/config` e testes unitários em `internal/config/config_test.go` (`89.8%` de cobertura).
 - **Débito Técnico da Sprint 1:** *Nenhum no momento.*
 
-### Sprint 2 — Evolução do Scanner e Classificação (`0%` concluído)
+### Sprint 2 — Evolução do Scanner e Classificação (`100%` concluído)
 - **Objetivo:** Evoluir o scanner (`--recursive` e prevenção de loop em pastas de data) e determinar `<Data>` e `<Categoria>`.
 - **Checklist:**
-  - [ ] Adicionar suporte a `--recursive` e prevenção de loop em pastas de data no `internal/scanner`.
-  - [ ] Implementar classificação por data de modificação e categoria a partir da extensão normalizada.
-  - [ ] Expandir testes unitários em `internal/scanner/scanner_test.go`.
+  - [x] Adicionar suporte a `--recursive` e prevenção de loop em pastas de data no `internal/scanner`.
+  - [x] Implementar classificação por data de modificação e categoria a partir da extensão normalizada.
+  - [x] Expandir testes unitários em `internal/scanner/scanner_test.go`.
 - **Débito Técnico da Sprint 2:** *Nenhum no momento.*
 
 ### Sprint 3 — Conflitos, Movimentação e `--dry-run` (`0%` concluído)
