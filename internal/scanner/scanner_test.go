@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestScan_FiltersAndNormalizesExtension(t *testing.T) {
@@ -29,7 +30,7 @@ func TestScan_FiltersAndNormalizesExtension(t *testing.T) {
 	}
 	
 	ignoreList := []string{"config.json"}
-	got, err := Scan(dir, ignoreList, false, "2006-01")
+	got, err := Scan(dir, ignoreList, false, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Scan retornou erro inesperado: %v", err)
 	}
@@ -85,7 +86,7 @@ func TestScan_IgnoreListCaseInsensitive(t *testing.T) {
 
 	ignoreList := []string{"LIXO.tmp", "outro.log"}
 
-	got, err := Scan(dir, ignoreList, false, "2006-01")
+	got, err := Scan(dir, ignoreList, false, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Scan retornou erro inesperado: %v", err)
 	}
@@ -100,7 +101,7 @@ func TestScan_IgnoreListCaseInsensitive(t *testing.T) {
 }
 
 func TestInvalidDirectoryErros(t *testing.T) {
-	got, err := Scan("", nil, false, "2006-01")
+	got, err := Scan("", nil, false, ClassificationConfig{})
 	if err == nil {
 		t.Fatalf("Diretorio não vazio")
 	}
@@ -112,7 +113,7 @@ func TestInvalidDirectoryErros(t *testing.T) {
 
 	missingDir := filepath.Join(dir, "não existe")
 
-	got2, err := Scan(missingDir, nil, false, "2006-01")
+	got2, err := Scan(missingDir, nil, false, ClassificationConfig{})
 	if err == nil {
 		t.Fatalf("Diretório existente")
 	}
@@ -138,7 +139,7 @@ func TestScan_NonRecursiveIgnoresSubdirs(t *testing.T){
 		t.Fatalf("Erro ao criar criar arquivo na subpasta: %v", err)
 	}
 
-	got, err := Scan(dir, nil, false, "2006-01")
+	got, err := Scan(dir, nil, false, ClassificationConfig{})
 	if err != nil {
 		t.Errorf("Erro ao escanear o diretório: %v", err)
 	}
@@ -169,7 +170,7 @@ func TestScan_RecursiveFindsNestedFiles(t *testing.T){
 		t.Fatalf("Erro ao criar criar arquivo na subpasta: %v", err)
 	}
 
-	got, err := Scan(sub1, nil, true, "2006-01")
+	got, err := Scan(sub1, nil, true, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Erro ao escanear o diretório: %v", err)
 	}
@@ -236,7 +237,7 @@ func TestScan_RecursiveSkipsHiddenAndIgnoredDirs (t *testing.T){
 	ignoreList = append(ignoreList, "node_modules", "Backup")
 
 	
-	got , err := Scan(dir, ignoreList, true, "2006-01")
+	got , err := Scan(dir, ignoreList, true, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Erro ao escanear a pasta: %v", err)
 	}
@@ -272,7 +273,7 @@ func TestScan_RecursivePreventsDateFolderLoop(t *testing.T){
 		t.Fatalf("Erro ao escrever o arquivo: %v", err)
 	}
 
-	got, err := Scan(dir, nil, true, "2006-01")
+	got, err := Scan(dir, nil, true, ClassificationConfig{})
 	if err != nil {
 		t.Fatalf("Erro ao escanear o diretório: %v", err)
 	}
@@ -284,6 +285,101 @@ func TestScan_RecursivePreventsDateFolderLoop(t *testing.T){
 	if got[0].Name != "notas.txt" {
 		t.Errorf("Arquvio lido: %s. Esperado: notas.txt", got[0].Name)
 	}
+}
+
+func TestResolveDateLayout(t *testing.T) {
+	got := ResolveDateLayout("")
+	want := "2006-01"
+	if got != want {
+		t.Errorf("ResolveDateLayout(\"\") = %q, esperado %q", got, want)
+	}
+
+	got = ResolveDateLayout("2006-01-02")
+	want = "2006-01-02"
+	if got != want {
+		t.Errorf("ResolveDateLayout(\"2006-01-02\") = %q, esperado %q", got, want)
+	}
 
 
+}
+
+func TestFormatDate(t *testing.T) {
+	modTime := time.Date(2026, time.November, 15, 10, 30, 0, 0, time.UTC)
+
+	got := FormatDate(modTime, "")
+	want := "2026-11"
+	if got != want {
+		t.Errorf("FormatDate com layout vazio = %q, esperado %q", got, want)
+	}
+
+	got = FormatDate(modTime, "2006/01/02")
+	want = "2026/11/15"
+	if got != want {
+		t.Errorf("FormatDate com layout customizado = %q, esperado %q", got, want)
+	}
+}
+
+func TestResolveCategory(t *testing.T) {
+	categories := map[string]string{
+		".jpg": "Imagens",
+		".pdf": "Documentos",
+	}
+
+	if got := ResolveCategory(".JPG", categories, "Outros"); got != "Imagens" {
+		t.Errorf("ResolveCategory(\".JPG\") = %q, esperado \"Imagens\"", got)
+	}
+
+	if got := ResolveCategory(".txt", categories, "Textos"); got != "Textos" {
+		t.Errorf("ResolveCategory(\".txt\") com padrão = %q, esperado \"Textos\"", got)
+	}
+
+	if got := ResolveCategory(".bin", categories, ""); got != "Outros" {
+		t.Errorf("ResolveCategory(\".bin\") sem padrão = %q, esperado \"Outros\"", got)
+	}
+
+	if got := ResolveCategory("", categories, ""); got != "Outros" {
+		t.Errorf("ResolveCategory sem extensão e sem padrão = %q, esperado \"Outros\"", got)
+	}
+}
+
+
+func TestScan_PopulatesDateCategoryAndModTime(t *testing.T) {
+	dir := t.TempDir()
+	filePath := filepath.Join(dir, "foto.JPG")
+	if err := os.WriteFile(filePath, []byte("img"), 0o644); err != nil {
+		t.Fatalf("Erro ao criar arquivo: %v", err)
+	}
+
+	fixedTime := time.Date(2026, time.December, 10, 14, 0, 0, 0, time.UTC)
+	if err := os.Chtimes(filePath, fixedTime, fixedTime); err != nil {
+		t.Fatalf("Erro ao ajustar data de modificação: %v", err)
+	}
+
+	cfg := ClassificationConfig{
+		DateLayout:       "2006-01",
+		StandardCategory: "Outros",
+		CategoryByExt: map[string]string{
+			".jpg": "Imagens",
+		},
+	}
+
+	got, err := Scan(dir, nil, false, cfg)
+	if err != nil {
+		t.Fatalf("Scan retornou erro inesperado: %v", err)
+	}
+
+	if len(got) != 1 {
+		t.Fatalf("Esperava 1 item, vieram %d", len(got))
+	}
+
+	item := got[0]
+	if !item.ModTime.Equal(fixedTime) {
+		t.Errorf("ModTime = %v, esperado %v", item.ModTime, fixedTime)
+	}
+	if item.Date != "2026-12" {
+		t.Errorf("Date = %q, esperado \"2026-12\"", item.Date)
+	}
+	if item.Category != "Imagens" {
+		t.Errorf("Category = %q, esperado \"Imagens\"", item.Category)
+	}
 }
