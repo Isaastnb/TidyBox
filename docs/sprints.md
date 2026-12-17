@@ -23,6 +23,10 @@ Uma tarefa só é considerada concluída quando:
 | **Sprint 4** (`v1.0.0`) | CLI (`main.go`), relatório (`report`) e fechamento v1 | `0%` | Sem débito técnico registrado |
 
 > **Progresso total da v1:** `75%` (9 de 12 itens macro concluídos).
+| **Sprint 3** (`v0.3.0`) | Conflitos de nome, movimentação e `--dry-run` | `0%` | Sem débito técnico registrado |
+| **Sprint 4** (`v1.0.0`) | CLI (`main.go`), relatório (`report`) e fechamento v1 | `0%` | Sem débito técnico registrado |
+
+> **Progresso total da v1:** `50%` (6 de 12 itens macro concluídos).
 
 ## 4. Detalhamento por Sprint
 
