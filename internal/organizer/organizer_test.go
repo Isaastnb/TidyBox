@@ -56,6 +56,58 @@ func TestOrganizeMovesWithoutOverwriting(t *testing.T) {
 	}
 }
 
+func TestOrganizeResolvesChainedConflictsWithoutOverwriting(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "target")
+	destinationDir := filepath.Join(target, "2026-12", "Documents")
+	if err := os.MkdirAll(destinationDir, 0o755); err != nil {
+		t.Fatalf("create destination directory: %v", err)
+	}
+
+	for name, content := range map[string]string{
+		"report.pdf":   "original",
+		"report_1.pdf": "first conflict",
+	} {
+		if err := os.WriteFile(filepath.Join(destinationDir, name), []byte(content), 0o644); err != nil {
+			t.Fatalf("create existing destination file %q: %v", name, err)
+		}
+	}
+
+	sourcePath := filepath.Join(root, "report.pdf")
+	if err := os.WriteFile(sourcePath, []byte("new file"), 0o644); err != nil {
+		t.Fatalf("create source file: %v", err)
+	}
+
+	results := Organize(target, []scanner.FileItem{{
+		FullPath: sourcePath,
+		Name:     "report.pdf",
+		Date:     "2026-12",
+		Category: "Documents",
+	}}, false)
+
+	if results[0].Err != nil {
+		t.Fatalf("Organize() returned error: %v", results[0].Err)
+	}
+	wantDestination := filepath.Join(destinationDir, "report_2.pdf")
+	if results[0].DestinationPath != wantDestination {
+		t.Fatalf("DestinationPath = %q, want %q", results[0].DestinationPath, wantDestination)
+	}
+
+	for name, wantContent := range map[string]string{
+		"report.pdf":   "original",
+		"report_1.pdf": "first conflict",
+		"report_2.pdf": "new file",
+	} {
+		gotContent, err := os.ReadFile(filepath.Join(destinationDir, name))
+		if err != nil {
+			t.Fatalf("read destination file %q: %v", name, err)
+		}
+		if string(gotContent) != wantContent {
+			t.Errorf("%s contents = %q, want %q", name, gotContent, wantContent)
+		}
+	}
+}
+
 func TestOrganizeDryRunReservesDestinationsWithoutDiskChanges(t *testing.T) {
 	root := t.TempDir()
 	sourceA := filepath.Join(root, "a", "image.jpg")

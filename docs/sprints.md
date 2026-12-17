@@ -47,7 +47,7 @@ Uma tarefa só é considerada concluída quando:
 - **Checklist:**
   - [x] Implementar `internal/organizer/conflict.go` (`nome_1.ext`, `nome_2.ext`, incluindo simulação `--dry-run`).
   - [x] Implementar `internal/organizer/organizer.go` (criação sob demanda, movimentação e tratamento de erros).
-  - [x] Criar testes com `t.TempDir()` em `internal/organizer/organizer_test.go`.
+  - [x] Criar testes com `t.TempDir()` em `internal/organizer/organizer_test.go`, cobrindo conflitos encadeados, `--dry-run` e isolamento de erros.
 - **Débito Técnico da Sprint 3:** *Nenhum no momento.*
 
 ### Sprint 4 — CLI, Relatório e Release v1.0.0 (`0%` concluído)
