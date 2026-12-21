@@ -20,9 +20,9 @@ Uma tarefa só é considerada concluída quando:
 | **Sprint 1** (`v0.1.0`) | Setup, `internal/scanner` base e `internal/config` | `100%` | Sem débito técnico registrado |
 | **Sprint 2** (`v0.2.0`) | Evolução do scanner (`--recursive`, anti-loop) e classificação | `100%` | Sem débito técnico registrado |
 | **Sprint 3** (`v0.3.0`) | Conflitos de nome, movimentação e `--dry-run` | `100%` | Sem débito técnico registrado |
-| **Sprint 4** (`v1.0.0`) | CLI (`main.go`), relatório (`report`) e fechamento v1 | `0%` | Sem débito técnico registrado |
+| **Sprint 4** (`v1.0.0`) | CLI (`main.go`), relatório (`report`) e fechamento v1 | `75%` | Sem débito técnico registrado |
 
-> **Progresso total da v1:** `75%` (9 de 12 itens macro concluídos).
+> **Progresso total da v1:** `92%` (11 de 12 itens macro concluídos).
 
 ## 4. Detalhamento por Sprint
 
@@ -50,12 +50,13 @@ Uma tarefa só é considerada concluída quando:
   - [x] Criar testes com `t.TempDir()` em `internal/organizer/organizer_test.go`, cobrindo conflitos encadeados, `--dry-run` e isolamento de erros.
 - **Débito Técnico da Sprint 3:** *Nenhum no momento.*
 
-### Sprint 4 — CLI, Relatório e Release v1.0.0 (`0%` concluído)
+### Sprint 4 — CLI, Relatório e Release v1.0.0 (`75%` concluído)
 - **Objetivo:** Integrar tudo na CLI, exibir o relatório final e fechar a v1.
 - **Checklist:**
-  - [ ] Implementar `internal/report` e testes em `internal/report/report_test.go`.
-  - [ ] Implementar `cmd/tidybox/main.go` com flags (`--dry-run`, `--recursive`, `--config`) e diretório alvo.
-  - [ ] Atualizar `README.md`, validar fluxo ponta a ponta e fazer merge `developer` -> `main` (`v1.0.0`).
+  - [x] Implementar `internal/report` e testes em `internal/report/report_test.go`.
+  - [x] Implementar `cmd/tidybox/main.go` com flags (`--dry-run`, `--recursive`, `--config`) e diretório alvo.
+  - [x] Adicionar testes de integração da CLI e atualizar o `README.md` para documentar a v1.
+  - [ ] Preparar e revisar o PR `developer` -> `main` e integrar a release `v1.0.0` após aprovação.
 - **Débito Técnico da Sprint 4:** *Nenhum no momento.*
 
 ## 5. Registro de Débito Técnico (TD — Technical Debt)
